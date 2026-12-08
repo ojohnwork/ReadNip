@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel analiz – dane firm po NIP (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#2453D4}a:hover{color:#1A3FA6}
+textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #2453D4;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="min-height: 100vh; background: #F5F6F8; font-family: Inter, system-ui, sans-serif; color: #14171F; box-sizing: border-box">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #DDE1E7">
+<div style="max-width: 1040px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #2453D4; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path></svg>
+</div>
+<span style="font-weight: 600; font-size: 16px">Panel analiz</span>
+</div>
+<nav aria-label="Ścieżka" style="font-size: 14px; color: #5B6270">Narzędzia / <span style="color: #14171F; font-weight: 500">Dane firm po NIP</span></nav>
+</div>
+</header>
+
+<main style="max-width: 1040px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Dane firm po NIP</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #5B6270; max-width: 680px">Wczytaj plik z NIP-ami albo wpisz je ręcznie. Otrzymasz plik Excel z danymi firm pobranymi z rejestru REGON (GUS).</p>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #DDE1E7; border-radius: 12px; overflow: hidden">
+
+<div style="padding: 24px 24px 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+<button onClick="{{ pickFile }}" style="font: inherit; font-size: 14px; font-weight: 600; color: #2453D4; background: #FFFFFF; border: 1px solid #2453D4; border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M4 20h16"></path></svg>Wczytaj z pliku Excel</button>
+<span style="font-size: 13px; color: #5B6270">Plik .xlsx lub .xls · NIP-y z pierwszej kolumny · maks. [LIMIT] wierszy</span>
+</div>
+<sc-if value="{{ hasFile }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #E9F6EF; border-radius: 8px; padding: 8px 8px 8px 12px">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#18794E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13l4 5"></path><path d="M12 13l-4 5"></path></svg>
+<span style="font-size: 14px; flex: 1 1 240px; min-width: 0"><strong style="font-weight: 600">TestoweNipy.xlsx</strong> <span style="color: #3E4553">– wczytano 9 NIP-ów. Możesz je poprawić poniżej.</span></span>
+<button onClick="{{ removeFile }}" style="font: inherit; font-size: 14px; font-weight: 500; color: #2453D4; background: none; border: none; padding: 8px 10px; min-height: 44px; cursor: pointer">Wyczyść</button>
+</div>
+</sc-if>
+<label for="nip-list" style="font-size: 14px; font-weight: 600; margin-top: 8px">Lista NIP-ów</label>
+<textarea id="nip-list" value="{{ text }}" onChange="{{ onText }}" spellcheck="false" placeholder="Wklej lub wpisz NIP-y, np.&#10;527-252-30-80&#10;7342867148&#10;&#10;albo wczytaj je z pliku Excel przyciskiem powyżej" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; line-height: 1.6; color: #14171F; padding: 12px 14px; height: 168px; resize: vertical; border: 1px solid #C4CAD4; border-radius: 8px; box-sizing: border-box; width: 100%; background: #FFFFFF"></textarea>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6270">Każdy NIP w osobnej linii lub oddzielone przecinkiem. NIP może zawierać myślniki, spacje i prefiks PL.</p>
+</div>
+
+<sc-if value="{{ showTable }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+<div style="border: 1px solid #DDE1E7; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #5B6270">{{ rowsLabel }}</span>
+<span style="font-size: 24px; font-weight: 600; line-height: 1.2">{{ stRows }}</span>
+</div>
+<div style="border: 1px solid #DDE1E7; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #5B6270">Puste pozycje</span>
+<span style="font-size: 24px; font-weight: 600; line-height: 1.2">{{ stEmpty }}</span>
+</div>
+<div style="border: 1px solid #DDE1E7; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #5B6270">Niepoprawne NIP-y</span>
+<span style="font-size: 24px; font-weight: 600; line-height: 1.2; color: #B3261E">{{ stInvalid }}</span>
+</div>
+<div style="border: 1px solid #2453D4; background: #EEF2FD; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #1A3FA6; font-weight: 500">NIP-y do pobrania</span>
+<span style="font-size: 24px; font-weight: 700; line-height: 1.2; color: #1A3FA6">{{ stToFetch }}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px" role="status" aria-live="polite">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Postęp</h2>
+<div style="height: 10px; background: #E4E7EC; border-radius: 999px; overflow: hidden">
+<div style="height: 100%; width: {{ pct }}%; background: {{ barColor }}; border-radius: 999px"></div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; font-variant-numeric: tabular-nums">
+<span style="color: #14171F">{{ progressText }}</span>
+<span style="color: #5B6270">{{ timeText }}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">{{ tableTitle }}</h2>
+<sc-if value="{{ canClean }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ cleanUp }}" style="font: inherit; font-size: 13px; font-weight: 500; color: #2453D4; background: none; border: none; padding: 4px 0; min-height: 32px; cursor: pointer">Usuń niepoprawne i powtórzone</button>
+</sc-if>
+</div>
+
+<div style="border: 1px solid #DDE1E7; border-radius: 8px; max-height: 460px; overflow: auto; box-sizing: border-box">
+<div role="table" aria-label="{{ tableTitle }}" style="min-width: 900px">
+<div style="position: sticky; top: 0; z-index: 1; background: #FAFBFC">
+<div role="row" style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 0.75fr) minmax(0, 2fr); gap: 12px; padding: 10px 16px; background: #FAFBFC; border-bottom: 1px solid #DDE1E7; font-size: 13px; font-weight: 600; color: #5B6270">
+<span role="columnheader">{{ posLabel }}</span>
+<span role="columnheader">{{ rawLabel }}</span>
+<span role="columnheader">NIP</span>
+<span role="columnheader">Poprawność</span>
+<span role="columnheader">Weryfikacja</span>
+<span role="columnheader">Wynik</span>
+</div>
+</div>
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 24px 16px; font-size: 14px; color: #5B6270; text-align: center">{{ emptyText }}</p>
+</sc-if>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+<div role="row" style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 0.75fr) minmax(0, 2fr); gap: 12px; align-items: center; padding: 9px 16px; border-bottom: 1px solid #EEF0F3; font-size: 14px">
+<span role="cell" style="color: #5B6270">{{ r.pos }}</span>
+<span role="cell" style="font-family: 'JetBrains Mono', ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.raw }}</span>
+<span role="cell" style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ r.norm }}</span>
+<span role="cell">
+<sc-if value="{{ r.vOk }}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #18794E; background: #E9F6EF; padding: 3px 10px; border-radius: 999px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>Poprawny</span></sc-if>
+<sc-if value="{{ r.vErr }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #B3261E; background: #FDECEA; padding: 3px 10px; border-radius: 999px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>{{ r.vText }}</span></sc-if>
+<sc-if value="{{ r.vDup }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #8A5300; background: #FFF4E0; padding: 3px 10px; border-radius: 999px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M4 16V6a2 2 0 0 1 2-2h10"></path></svg>{{ r.vText }}</span></sc-if>
+<sc-if value="{{ r.vNone }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5B6270">—</span></sc-if>
+</span>
+<span role="cell">
+<sc-if value="{{ r.aOk }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #18794E; background: #E9F6EF; padding: 3px 10px; border-radius: 999px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>Znaleziono</span></sc-if>
+<sc-if value="{{ r.aErr }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #B3261E; background: #FDECEA; padding: 3px 10px; border-radius: 999px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>Nie znaleziono</span></sc-if>
+<sc-if value="{{ r.aWarn }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #8A5300; background: #FFF4E0; padding: 3px 10px; border-radius: 999px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"></path><path d="M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg>Błąd weryfikacji</span></sc-if>
+<sc-if value="{{ r.aActive }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #1A3FA6; background: #EEF2FD; padding: 3px 10px; border-radius: 999px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg>Pobieranie…</span></sc-if>
+<sc-if value="{{ r.aIdle }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #5B6270">{{ r.aText }}</span></sc-if>
+</span>
+<span role="cell" style="font-size: 13px; line-height: 1.4">
+<sc-if value="{{ r.hasName }}" hint-placeholder-val="{{ false }}"><span style="color: #14171F; font-weight: 500">{{ r.msg }}</span></sc-if>
+<sc-if value="{{ r.isErrMsg }}" hint-placeholder-val="{{ false }}"><span style="color: #B3261E">{{ r.msg }}</span></sc-if>
+<sc-if value="{{ r.isWarnMsg }}" hint-placeholder-val="{{ false }}"><span style="color: #8A5300">{{ r.msg }}</span></sc-if>
+<sc-if value="{{ r.isNote }}" hint-placeholder-val="{{ true }}"><span style="color: #5B6270">{{ r.msg }}</span></sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+
+</div>
+</sc-if>
+
+<div style="border-top: 1px solid #DDE1E7; background: #FAFBFC; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; font-size: 14px; color: #5B6270; flex: 1 1 280px">{{ summary }}</p>
+</sc-if>
+<sc-if value="{{ isProcessing }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #14171F; flex: 1 1 280px">{{ runText }}</p>
+</sc-if>
+<sc-if value="{{ isBuilding }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #14171F; flex: 1 1 280px">Dane pobrane – tworzymy plik Excel…</p>
+</sc-if>
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: #18794E; font-weight: 500; flex: 1 1 280px">{{ doneText }}</p>
+</sc-if>
+<sc-if value="{{ canGenerate }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ generate }}" style="font: inherit; font-size: 15px; font-weight: 600; color: #FFFFFF; background: #2453D4; border: none; border-radius: 8px; padding: 12px 20px; min-height: 44px; cursor: pointer; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path></svg>Generuj plik Excel</button>
+</sc-if>
+<sc-if value="{{ cannotGenerate }}" hint-placeholder-val="{{ false }}">
+<button disabled style="font: inherit; font-size: 15px; font-weight: 600; color: #5B6270; background: #E4E7EC; border: none; border-radius: 8px; padding: 12px 20px; min-height: 44px; display: flex; align-items: center; gap: 8px">Generuj plik Excel</button>
+</sc-if>
+<sc-if value="{{ isProcessing }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ stopNow }}" style="font: inherit; font-size: 15px; font-weight: 500; color: #14171F; background: #FFFFFF; border: 1px solid #C4CAD4; border-radius: 8px; padding: 12px 18px; min-height: 44px; cursor: pointer">Zatrzymaj</button>
+</sc-if>
+</div>
+</section>
+
+<sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Wynik" style="background: #FFFFFF; border: 1px solid #A9D9BF; border-radius: 12px; padding: 20px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+<div style="width: 48px; height: 48px; border-radius: 10px; background: #E9F6EF; display: flex; align-items: center; justify-content: center; flex: none">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#18794E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13l4 5"></path><path d="M12 13l-4 5"></path></svg>
+</div>
+<div style="flex: 1 1 260px; min-width: 0">
+<p style="margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere">{{ fileName }}</p>
+<p style="margin: 4px 0 0; font-size: 14px; color: #5B6270">{{ resultMeta }}</p>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<button onClick="{{ reset }}" style="font: inherit; font-size: 15px; font-weight: 500; color: #14171F; background: #FFFFFF; border: 1px solid #C4CAD4; border-radius: 8px; padding: 12px 18px; min-height: 44px; cursor: pointer">Zacznij od nowa</button>
+<a href="#" style="font-size: 15px; font-weight: 600; color: #FFFFFF; background: #18794E; border-radius: 8px; padding: 12px 20px; min-height: 44px; box-sizing: border-box; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"></path><path d="M7 11l5 5 5-5"></path><path d="M4 20h16"></path></svg>Pobierz plik .xlsx</a>
+</div>
+</section>
+</sc-if>
+
+</main>
+</div>
+</template>
+<script>
+
+// --- Minimalny silnik szablonu (zastępuje środowisko Claude Design) ---
+class MiniLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) { this.state = Object.assign({}, this.state, patch); scheduleRender(); }
+}
+var app, rafPending = false;
+function scheduleRender() { if (rafPending) return; rafPending = true; requestAnimationFrame(function () { rafPending = false; render(); }); }
+function lookup(path, scope) {
+  path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+  var parts = path.split('.'), cur;
+  cur = (parts[0] in scope) ? scope[parts[0]] : undefined;
+  for (var i = 1; i < parts.length && cur != null; i++) cur = cur[parts[i]];
+  return cur;
+}
+var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+function interp(str, scope) { return str.replace(HOLE, function (_, p) { var v = lookup(p, scope); return v == null ? '' : String(v); }); }
+function processChildren(parent, scope) { Array.prototype.slice.call(parent.childNodes).forEach(function (n) { processNode(n, scope); }); }
+function processNode(node, scope) {
+  if (node.nodeType === 3) { if (node.nodeValue.indexOf('{{') >= 0) node.nodeValue = interp(node.nodeValue, scope); return; }
+  if (node.nodeType !== 1) return;
+  var tag = node.tagName.toLowerCase();
+  if (tag === 'sc-if') {
+    var m = WHOLE.exec(node.getAttribute('value') || '');
+    var ok = m ? !!lookup(m[1], scope) : false;
+    if (!ok) { node.remove(); return; }
+    processChildren(node, scope);
+    node.replaceWith.apply(node, Array.prototype.slice.call(node.childNodes));
+    return;
+  }
+  if (tag === 'sc-for') {
+    var lm = WHOLE.exec(node.getAttribute('list') || ''), as = node.getAttribute('as') || 'item';
+    var list = lm ? (lookup(lm[1], scope) || []) : [];
+    var frag = document.createDocumentFragment();
+    list.forEach(function (item, idx) {
+      var s = Object.create(scope); s[as] = item; s.$index = idx;
+      var wrap = document.createElement('div');
+      Array.prototype.forEach.call(node.childNodes, function (c) { wrap.appendChild(c.cloneNode(true)); });
+      processChildren(wrap, s);
+      while (wrap.firstChild) frag.appendChild(wrap.firstChild);
+    });
+    node.replaceWith(frag);
+    return;
+  }
+  Array.prototype.slice.call(node.attributes).forEach(function (a) {
+    var name = a.name, val = a.value;
+    if (name.indexOf('hint-') === 0) { node.removeAttribute(name); return; }
+    if (val.indexOf('{{') < 0) return;
+    var m = WHOLE.exec(val);
+    if (name.indexOf('on') === 0 && m) {
+      var fn = lookup(m[1], scope); node.removeAttribute(name);
+      var ev = name.slice(2).toLowerCase(); if (ev === 'change' && (tag === 'textarea' || tag === 'input')) ev = 'input';
+      if (typeof fn === 'function') node.addEventListener(ev, fn);
+      return;
+    }
+    if (name === 'value' && tag === 'textarea') { node.removeAttribute(name); node.value = m ? (lookup(m[1], scope) || '') : interp(val, scope); return; }
+    node.setAttribute(name, interp(val, scope));
+  });
+  processChildren(node, scope);
+}
+function render() {
+  var root = document.getElementById('app');
+  var oldTa = root.querySelector('textarea');
+  var vals = app.renderVals();
+  var frag = document.getElementById('tpl').content.cloneNode(true);
+  var wrap = document.createElement('div'); wrap.appendChild(frag);
+  processChildren(wrap, vals);
+  var newTa = wrap.querySelector('textarea');
+  if (oldTa && newTa) {
+    if (oldTa.value !== newTa.value) oldTa.value = newTa.value;
+    oldTa.disabled = newTa.disabled;
+    newTa.replaceWith(oldTa);
+  }
+  root.replaceChildren.apply(root, Array.prototype.slice.call(wrap.childNodes));
+}
+document.addEventListener('click', function (e) { var a = e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
+
+var REGON = {
+  '5272523080': 'LUX MED SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ',
+  '7342867148': 'CD PROJEKT RED SPÓŁKA AKCYJNA',
+  '7740001454': 'ORLEN SPÓŁKA AKCYJNA',
+  '5250007738': 'POWSZECHNA KASA OSZCZĘDNOŚCI BANK POLSKI SPÓŁKA AKCYJNA',
+  '5260251049': 'POWSZECHNY ZAKŁAD UBEZPIECZEŃ SPÓŁKA AKCYJNA',
+  '5252674798': 'ALLEGRO SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ',
+  '1111111111': null
+};
+var API_ERR_NIP = '5260251049';
+var NOT_FOUND = 'Nie znaleziono firmy o tym numerze NIP w rejestrze REGON.';
+var FILE_ROWS = ['5272523080', '7342867148', '7740001454', '5250007738', '5260251049', '5252674798', '527-252-30-80', '1234567890', '1111111111'];
+var MANUAL_SAMPLE = '5272523080\nPL 734-286-71-48\n774 000 14 54\n5250007738, 5260251049\n5252674798\n527-252-30-80\n1234567890\n1111111111';
+var STEP_MS = 450;
+function plural(n, one, few, many) {
+  if (n === 1) return n + ' ' + one;
+  var d = n % 10, t = n % 100;
+  if (d >= 2 && d <= 4 && (t < 12 || t > 14)) return n + ' ' + few;
+  return n + ' ' + many;
+}
+function checksumOk(nip) {
+  var w = [6, 5, 7, 2, 3, 4, 5, 6, 7], s = 0;
+  for (var i = 0; i < 9; i++) s += w[i] * Number(nip[i]);
+  var c = s % 11;
+  return c !== 10 && c === Number(nip[9]);
+}
+function classify(tokens) {
+  var seen = {}, items = [], sendIdx = 0;
+  tokens.forEach(function (raw, i) {
+    var nip = raw.replace(/^PL/i, '').replace(/[\s.\-]/g, '');
+    var it = { pos: i + 1, raw: raw || '—', norm: nip || '—', nip: nip, kind: '', reason: '', send: -1, dupOf: 0, dupSend: -1 };
+    if (!raw) {
+      it.kind = 'empty'; it.reason = 'Pusta pozycja';
+    } else if (!/^\d{10}$/.test(nip)) {
+      it.kind = 'invalid';
+      it.reason = 'Niepoprawny';
+    } else if (!checksumOk(nip)) {
+      it.kind = 'invalid'; it.reason = 'Niepoprawny';
+    } else if (seen[nip]) {
+      it.kind = 'dup'; it.dupOf = seen[nip].pos; it.dupSend = seen[nip].send; it.reason = 'Powtórzony';
+    } else {
+      it.kind = 'valid'; it.send = sendIdx++; seen[nip] = { pos: i + 1, send: it.send };
+    }
+    items.push(it);
+  });
+  return items;
+}
+function parseManual(text) {
+  var tokens = [], empty = 0;
+  var lines = text.split('\n');
+  var last = lines.length - 1;
+  while (last >= 0 && !lines[last].trim()) last--;
+  lines.slice(0, last + 1).forEach(function (line) {
+    if (!line.trim()) { empty++; return; }
+    line.split(/[,;]+/).forEach(function (p) {
+      var t = p.trim();
+      if (!t) return;
+      var norm = t.replace(/^PL/i, '').replace(/[\s.\-]/g, '');
+      if (norm.length !== 10 && /\s/.test(t)) t.split(/\s+/).forEach(function (x) { if (x) tokens.push(x); });
+      else tokens.push(t);
+    });
+  });
+  var items = classify(tokens);
+  return { items: items, empty: empty, rowsTotal: items.length + empty };
+}
+class Component extends MiniLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'manual', text: MANUAL_SAMPLE, fileLoaded: false, status: 'idle', progress: 0, stopped: false, secs: 0 };
+  }
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); if (this.buildT) clearTimeout(this.buildT); }
+  build() {
+    var self = this;
+    if (this.buildT) clearTimeout(this.buildT);
+    this.buildT = setTimeout(function () {
+      var d = new Date();
+      var hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+      self.setState({ status: 'done', doneAt: hh + ':' + mm });
+    }, 1100);
+  }
+  renderVals() {
+    var s = this.state, self = this;
+    var isManual = s.mode === 'manual';
+    var parsed = parseManual(s.text);
+    var items = parsed.items;
+    var valid = items.filter(function (i) { return i.kind === 'valid'; }).length;
+    var invalid = items.filter(function (i) { return i.kind === 'invalid'; }).length;
+    var dup = items.filter(function (i) { return i.kind === 'dup'; }).length;
+    var bad = invalid;
+    var started = s.status !== 'idle';
+    var finished = s.status === 'done' || s.status === 'building';
+    var found = 0, notFound = 0, notFetched = 0, apiErr = 0;
+    var apiErrOn = this.props.simulateApiError ?? false;
+    var lookup = function (nip) { return REGON.hasOwnProperty(nip) ? REGON[nip] : '[NAZWA FIRMY Z REGON]'; };
+
+    var rows = items.map(function (it) {
+      var r = { pos: it.pos, raw: it.raw, norm: it.norm, vOk: false, vErr: false, vDup: false, vText: it.reason, aOk: false, aErr: false, aActive: false, aIdle: false, aText: '—', msg: '—', hasName: false, isErrMsg: false, isNote: false };
+      if (it.kind === 'empty') { r.vNone = true; r.aIdle = true; r.aText = '—'; r.isNote = true; r.msg = '—'; return r; }
+      if (it.kind === 'invalid') { r.vErr = true; r.aIdle = true; r.aText = '—'; r.isNote = true; r.msg = '—'; return r; }
+      r.vOk = true;
+      if (!started) { r.aIdle = true; r.isNote = true; return r; }
+      var idx = it.kind === 'dup' ? it.dupSend : it.send;
+      if (idx < s.progress) {
+        var name = lookup(it.nip);
+        if (apiErrOn && it.nip === API_ERR_NIP) { apiErr++; r.aWarn = true; r.isWarnMsg = true; r.msg = 'Brak odpowiedzi z REGON – spróbuj ponownie później'; }
+        else if (name) { found++; r.aOk = true; r.hasName = true; r.msg = name; }
+        else { notFound++; r.aErr = true; r.isErrMsg = true; r.msg = NOT_FOUND; }
+      } else if (s.status === 'processing' && idx === s.progress) {
+        r.aActive = true; r.isNote = true; r.msg = 'Pobieranie danych firmy…';
+      } else if (finished && s.stopped) {
+        notFetched++; r.aIdle = true; r.aText = 'Przerwano'; r.isNote = true; r.msg = 'Nie pobrano – pobieranie przerwane';
+      } else {
+        r.aIdle = true; r.aText = 'Czeka'; r.isNote = true; r.msg = '—';
+      }
+      return r;
+    });
+
+    var checkable = valid + dup;
+    var doneRows = items.filter(function (it) { return (it.kind === 'valid' && it.send < s.progress) || (it.kind === 'dup' && it.dupSend < s.progress); }).length;
+    var pct = checkable ? Math.round(doneRows / checkable * 100) : 0;
+    var eta = Math.ceil((valid - s.progress) * STEP_MS / 1000);
+    var pct1 = checkable ? (doneRows / checkable * 100).toFixed(1) : '0.0';
+    var etaMin = ((valid - s.progress) * STEP_MS / 60000).toFixed(1);
+    var progressText = 'Przetworzono ' + doneRows + ' z ' + checkable + ' (' + pct + '%)';
+    var remMs = (valid - s.progress) * STEP_MS;
+    var remMin = Math.ceil(remMs / 60000);
+    var remLabel = remMs < 60000 ? 'mniej niż minuta' : 'ok. ' + remMin + ' min';
+    var timeText = s.status === 'processing' ? 'Pozostało: ' + remLabel : (started ? 'Zakończono' : (valid ? 'Szacowany czas: ' + remLabel : ''));
+    var nRows = valid + dup;
+    var progressSub;
+    if (!started) progressSub = valid ? 'Każdą firmę sprawdzimy w REGON raz. Plik Excel będzie miał tyle samo wierszy co lista (' + nRows + '), w tej samej kolejności.' : 'Brak NIP-ów do pobrania.';
+    else if (s.status === 'processing') progressSub = 'Wiersze z danymi: ' + found + ' · Nie znaleziono: ' + notFound + ' · Czas: ' + s.secs + ' s';
+    else progressSub = (s.stopped ? 'Przerwano. ' : 'Gotowe. ') + 'Wiersze z danymi firmy: ' + found + ' · Nie znaleziono: ' + notFound + ' · Niepoprawne: ' + bad + (notFetched ? ' · Nie pobrano: ' + notFetched : '') + ' · Czas: ' + s.secs + ' s';
+
+    var mins = (s.secs / 60).toFixed(1);
+    var stats = 'Przetworzono: ' + doneRows + ' z ' + checkable + ' · Znaleziono: ' + found + ' · Nie znaleziono: ' + notFound + (apiErr ? ' · Błąd weryfikacji: ' + apiErr : '');
+    var runText = stats + ' · Czas: ' + mins + ' min';
+    var doneText = (s.stopped ? 'Przerwano. ' : 'Gotowe. ') + stats + ' · Czas: ' + mins + ' min';
+    var fname = s.fileLoaded ? 'TestoweNipy_wynik.xlsx' : 'dane_firm_2026-12-08.xlsx';
+    var fileStatusText;
+    if (s.status === 'idle' || s.status === 'processing') fileStatusText = 'Zostanie utworzony po pobraniu danych z REGON.';
+    else if (s.status === 'building') fileStatusText = 'Przygotowujemy plik z wynikami…';
+    else fileStatusText = fname + ' · ' + plural(nRows, 'wiersz', 'wiersze', 'wierszy') + ' – tyle samo co lista' + (s.stopped ? ' · wyniki częściowe' : '') + ' · utworzono o ' + s.doneAt;
+    var summary;
+    if (valid === 0) summary = 'Wpisz NIP-y albo wczytaj je z pliku Excel.';
+    else summary = 'Plik Excel będzie miał ' + plural(nRows, 'wiersz', 'wiersze', 'wierszy') + '.' + (parsed.empty || invalid ? ' Pomijamy ' + (parsed.empty && invalid ? 'puste pozycje i niepoprawne NIP-y' : (invalid ? 'niepoprawne NIP-y' : 'puste pozycje')) + '.' : '');
+
+    var stop = function () { if (self.timer) { clearInterval(self.timer); self.timer = null; } if (self.buildT) { clearTimeout(self.buildT); self.buildT = null; } };
+    var idleReset = { status: 'idle', progress: 0, stopped: false, secs: 0 };
+
+    return {
+      isManual: isManual, isFile: !isManual,
+      noFile: !s.fileLoaded, hasFile: s.fileLoaded,
+      text: s.text,
+      showTable: true,
+      emptyText: 'Tu pojawią się NIP-y wpisane lub wczytane z pliku.',
+      rowsLabel: 'Pozycje na liście',
+      stRows: parsed.rowsTotal, stEmpty: parsed.empty, stInvalid: invalid, stToFetch: valid + dup,
+      progressText: progressText, timeText: timeText, progressSub: progressSub, pct: pct,
+      barColor: (s.status === 'done' || s.status === 'building') ? (s.stopped ? '#8A5300' : '#18794E') : '#2453D4',
+      tableTitle: 'Zestawienie NIP-ów',
+      posLabel: 'Lp.',
+      rawLabel: 'Wprowadzony NIP',
+      rows: rows,
+      isEmpty: items.length === 0,
+      canClean: false,
+      summary: summary, runText: runText, doneText: doneText,
+      isIdle: s.status === 'idle', isProcessing: s.status === 'processing', isBuilding: s.status === 'building', isDone: s.status === 'done',
+      fileRow: s.status === 'building' || s.status === 'done', fBuild: s.status === 'building', fReady: s.status === 'done',
+      fileStatusText: fileStatusText,
+      canGenerate: s.status === 'idle' && valid > 0,
+      cannotGenerate: s.status === 'idle' && valid === 0,
+      fileName: fname,
+      resultMeta: plural(nRows, 'wiersz', 'wiersze', 'wierszy') + ' · ' + found + ' z danymi firmy · ' + (notFound + notFetched + apiErr) + ' z uwagami',
+      onText: function (e) { stop(); self.setState(Object.assign({ text: e.target.value }, idleReset)); },
+      toManual: function () { stop(); self.setState(Object.assign({ mode: 'manual' }, idleReset)); },
+      toFile: function () { stop(); self.setState(Object.assign({ mode: 'file' }, idleReset)); },
+      pickFile: function () { stop(); self.setState(Object.assign({ fileLoaded: true, text: FILE_ROWS.join('\n') }, idleReset)); },
+      removeFile: function () { stop(); self.setState(Object.assign({ fileLoaded: false, text: '' }, idleReset)); },
+      cleanUp: function () {
+        var keep = items.filter(function (i) { return i.kind === 'valid'; }).map(function (i) { return i.nip; });
+        self.setState({ text: keep.join('\n') });
+      },
+      generate: function () {
+        stop();
+        var t0 = Date.now();
+        self.setState({ status: 'processing', progress: 0, stopped: false, secs: 0 });
+        self.timer = setInterval(function () {
+          var p = self.state.progress + 1;
+          var secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+          if (p >= valid) { stop(); self.setState({ status: 'building', progress: valid, secs: secs }); self.build(); }
+          else self.setState({ progress: p, secs: secs });
+        }, STEP_MS);
+      },
+      stopNow: function () { stop(); self.setState({ status: 'building', stopped: true, secs: Math.max(1, self.state.secs) }); self.build(); },
+      reset: function () { stop(); self.setState(Object.assign({ text: '', fileLoaded: false }, idleReset)); }
+    };
+  }
+}
+
+var params = new URLSearchParams(location.search);
+app = new Component({ simulateApiError: params.get('apiError') === '1' });
+render();
+
+</script>
+</body>
+</html>
